@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tugas Pertemuan 3 - Javascript - Muhammad Alhaqi</title>
+   <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="container">
+        <h1>Sistem Manajemen Produk Toko</h1>
+
+        <div class="form-tambah">
+            <h2>Tambah Produk Baru</h2>
+            <input type="text" id="namaProduk" placeholder="Nama Produk" required>
+            <input type="number" id="hargaProduk" placeholder="Harga Produk" required>
+            <input type="number" id="stokProduk" placeholder="Stok Produk" required>
+            <button class="btn-tambah" onclick="tambahProdukDariForm()">Tambah Produk</button>
+        </div>
+
+        <h2>Daftar Produk</h2>
+        <div id="daftarProduk">
+        </div>
+    </div>
+    
+    <script>
+        let produkToko = [
+            {id: 1, nama: "Laptop", harga: 7000000, stok: 5},
+            {id: 2, nama: "Mouse", harga: 200000, stok: 10},
+            {id: 3, nama: "Keyboard", harga: 350000, stok: 7}
+        ];
+
+        function tampilkanNotifikasi(pesan, tipe) {
+            const notif = document.createElement('div');
+            notif.className = `notification ${tipe}`;
+            notif.innerText = pesan;
+            
+            document.body.appendChild(notif);
+            
+            setTimeout(() => {
+                notif.classList.add('show');
+            }, 10);
+
+            setTimeout(() => {
+                notif.classList.remove('show');
+                setTimeout(() => {
+                    document.body.removeChild(notif);
+                }, 500);
+            }, 3000);
+        }
+
+        function tampilkanProduk() {
+            const containerProduk = document.getElementById('daftarProduk');
+            containerProduk.innerHTML = ''; 
+
+            if (produkToko.length === 0) {
+                containerProduk.innerHTML = '<p>Tidak ada produk di dalam toko.</p>';
+                return;
+            }
+
+            let tabelHTML = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nama</th>
+                            <th>Harga</th>
+                            <th>Stok</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+
+            produkToko.forEach(produk => {
+                tabelHTML += `
+                    <tr>
+                        <td>${produk.id}</td>
+                        <td>${produk.nama}</td>
+                        <td>Rp ${produk.harga.toLocaleString('id-ID')}</td>
+                        <td>${produk.stok}</td>
+                        <td><button class="btn-hapus" onclick="hapusProduk(${produk.id})">Hapus</button></td>
+                    </tr>
+                `;
+            });
+
+            tabelHTML += `</tbody></table>`;
+            containerProduk.innerHTML = tabelHTML;
+        }
+
+        function tambahProdukDariForm() {
+            const nama = document.getElementById('namaProduk').value;
+            const harga = parseInt(document.getElementById('hargaProduk').value);
+            const stok = parseInt(document.getElementById('stokProduk').value);
+
+            if (!nama || isNaN(harga) || isNaN(stok) || harga <= 0 || stok < 0) {
+                tampilkanNotifikasi("Mohon isi semua data dengan benar!", 'error');
+                return;
+            }
+
+            if (confirm(`Apakah Anda yakin ingin menambahkan produk "${nama}"?`)) {
+                tambahProduk(nama, harga, stok);
+                tampilkanNotifikasi(`Produk "${nama}" berhasil ditambahkan.`, 'success');
+
+                document.getElementById('namaProduk').value = '';
+                document.getElementById('hargaProduk').value = '';
+                document.getElementById('stokProduk').value = '';
+            }
+        }
+
+        function tambahProduk(nama, harga, stok) {
+            const idBaru = produkToko.length > 0 ? Math.max(...produkToko.map(p => p.id)) + 1 : 1;
+            const produkBaru = { id: idBaru, nama, harga, stok };
+            produkToko.push(produkBaru);
+            tampilkanProduk();
+        }
+
+        function hapusProduk(id) {
+            if (confirm(`Apakah Anda yakin ingin menghapus produk dengan ID ${id}?`)) {
+                const indexProduk = produkToko.findIndex(p => p.id === id);
+                if (indexProduk !== -1) {
+                    const namaProdukYangDihapus = produkToko[indexProduk].nama;
+                    produkToko.splice(indexProduk, 1);
+                    tampilkanProduk();
+                    tampilkanNotifikasi(`Produk "${namaProdukYangDihapus}" berhasil dihapus.`, 'success');
+                }
+            }
+        }
+
+        window.onload = function() {
+            tampilkanProduk();
+        };
+    </script>
+
+</body>
+</html>
+
